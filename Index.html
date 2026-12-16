@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send GPS to Adams Roadside Service</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px 20px; background: #111; color: #fff; }
+    button { background: #39ff14; color: #000; font-size: 1.2rem; font-weight: bold; padding: 16px 24px; border: none; border-radius: 8px; cursor: pointer; margin-top: 20px; }
+    p { color: #ccc; max-width: 400px; margin: 15px auto; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h2>Adams Roadside Service</h2>
+  <p id="status">Tap below to share your GPS location via text message.</p>
+  <button onclick="sendLocation()">Share My GPS Location</button>
+
+  <script>
+    function sendLocation() {
+      const status = document.getElementById('status');
+      const phone = "18158664575";
+
+      if (!navigator.geolocation) {
+        status.textContent = "GPS not supported. Please call (815) 866-4575.";
+        return;
+      }
+
+      status.textContent = "Getting your GPS pin...";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const mapLink = "https://google.com" + lat + "," + lng;
+          const message = encodeURIComponent("Need roadside help! My GPS location: " + mapLink);
+          
+          window.location.href = "sms:" + phone + "?&body=" + message;
+          status.textContent = "Opening your text messages... Just hit Send!";
+        },
+        () => {
+          status.textContent = "Location blocked. Please allow location access or call (815) 866-4575.";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+  </script>
+</body>
+</html>
